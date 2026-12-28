@@ -1,0 +1,33 @@
+{
+  "name": "vanxtrue",
+  "version": "0.0.1",
+  "description": "VanXtrue - Base Script WhatsApp Bot (Plugin ESM) by XioNiV",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "bash termux/start.sh",
+    "dev": "node --watch index.js",
+    "start:termux": "bash termux/start.sh"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "author": "XioNiV",
+  "license": "MIT",
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "axios": "^1.7.9",
+    "baileys": "^7.0.0-rc.9",
+    "cheerio": "^1.0.0",
+    "jimp": "^1.6.0",
+    "jsqr": "^1.4.0",
+    "node-webpmux": "^3.2.1",
+    "pino": "^9.5.0",
+    "protobufjs": "^7.4.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^0.1.65"
+  }
+}
