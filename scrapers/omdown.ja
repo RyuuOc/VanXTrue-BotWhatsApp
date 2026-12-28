@@ -1,0 +1,206 @@
+/*
+ * <==Jangan Hapus CREDIT, Hargai Creator.==>
+ * <===================================>
+ * Name: 𝙑𝙖𝙣𝙓𝙏𝙧𝙪𝙚
+ * Creator: 𝙓𝙞𝙤𝙉𝙞𝙑
+ * System: Plugin ESM
+ *
+ * Source: https://whatsapp.com/channel/0029Vb9bleQ35fM4xLbGaZ31
+ * Update di saluran Versi Terbaru di Channel gua.
+ * <===================================>
+ * <==Jangan Hapus CREDIT, Hargai Creator.==>
+ */
+
+async function JHOmDown() {
+  const axios = (await import('axios')).default;
+
+  /*
+  - HARGAI WOY JANGAN DIHAPUS!
+  - Skrep by *JH a.k.a DHIKA - FIONY BOT*
+  - Credits to all Fiony's Bot Admin. 
+  - Maaf kalo kurang maksimal atau berantakan
+  - Hasil gabut saja xixixi. 
+  */
+
+  const baseRes = { status: true, author_skrep: 'JH a.k.a Dhika', kesayangan: 'Fiony Alveria♡', data: null };
+
+  const input = typeof ctx !== 'undefined' ? (ctx.text || '') : (typeof m !== 'undefined' ? (m.text || '') : '');
+  const url = input.match(/https?:\/\/[^\s]+/i)?.[0] || 'https://vt.tiktok.com/ZSbkp7fqg/';
+
+  const jantung = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+    'Sec-Ch-Ua': '"Chromium";v="124", "Not.A/Brand";v="8"',
+    'Sec-Ch-Ua-Mobile': '?0',
+    'Sec-Ch-Ua-Platform': '"Windows"',
+    'Sec-Fetch-Dest': 'empty',
+    'Sec-Fetch-Mode': 'cors',
+    'Sec-Fetch-Site': 'same-origin',
+    'Origin': 'https://www.omdown.site',
+    'Referer': 'https://www.omdown.site/id'
+  };
+
+  const getPlatform = (u) => {
+    const rules = [
+      [/spotify\.com|spoti\.fi/i, 'Spotify'], [/instagram\.com|instagr\.am|ig\.me/i, 'Instagram'],
+      [/tiktok\.com/i, 'TikTok'], [/youtube\.com|youtu\.be/i, 'YouTube'],
+      [/facebook\.com|fb\.watch|fb\.com/i, 'Facebook'], [/twitter\.com|x\.com|t\.co/i, 'X'],
+      [/pinterest\.|pin\.it/i, 'Pinterest'], [/soundcloud\.com/i, 'SoundCloud'],
+      [/reddit\.com|redd\.it/i, 'Reddit'], [/threads\./i, 'Threads'],
+      [/bilibili\.com|b23\.tv|bili\.im/i, 'Bilibili'], [/capcut\.com/i, 'CapCut'],
+      [/twitch\.tv/i, 'Twitch'], [/snapchat\.com/i, 'Snapchat'],
+      [/douyin\.com|iesdouyin\.com/i, 'Douyin'], [/kuaishou\.com|kwai\.com/i, 'Kuaishou'],
+      [/xiaohongshu\.com|rednote\.com|xhslink\.com/i, 'RedNote'], [/bsky\.app|bsky\.social/i, 'Bluesky'],
+      [/deviantart\.com/i, 'DeviantArt'], [/pixiv\.net/i, 'Pixiv'],
+      [/mangadex\.org/i, 'MangaDex'], [/imgur\.com/i, 'Imgur'],
+      [/dailymotion\.com|dai\.ly/i, 'Dailymotion'], [/lahelu\.com/i, 'Lahelu'],
+      [/music\.apple\.com|apple\.co/i, 'Apple Music'], [/shortdrama\.tiktok\.com/i, 'PineDrama'],
+      [/snackvideo\.com|sck\.io/i, 'SnackVideo']
+    ];
+    for (const [p, n] of rules) if (p.test(u)) return n;
+    return 'Media';
+  };
+
+  const jar = new Map();
+  const simpanCookie = (res) => (res.headers['set-cookie'] || []).forEach(c => {
+    if (!c) return;
+    const p = c.split(';')[0].split('=');
+    jar.set(p[0].trim(), p.slice(1).join('=').trim());
+  });
+  const cookieStr = () => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+
+  try {
+    if (!url) throw new Error('Link medianya mana Kingg?');
+
+    const home = await axios.get('https://www.omdown.site/id', {
+      headers: { ...jantung, 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'none' },
+      timeout: 30000,
+      validateStatus: () => true
+    });
+    simpanCookie(home);
+    const html = typeof home.data === 'string' ? home.data : '';
+
+    const chunks = [...new Set(html.match(/\/_next\/static\/(?:immutable\/)?chunks\/[A-Za-z0-9_\-.]+\.js/g) || [])];
+    const jsBodies = await Promise.all(chunks.map(c =>
+      axios.get('https://www.omdown.site' + c, { headers: { 'User-Agent': jantung['User-Agent'] }, timeout: 30000, validateStatus: () => true })
+        .then(r => typeof r.data === 'string' ? r.data : '')
+        .catch(() => '')
+    ));
+
+    let actionId = null;
+    for (const js of jsBodies) {
+      const hit = js.match(/createServerReference\)\("([a-f0-9]{40,44})"[^)]*?"resolveMediaAction"/);
+      if (hit) { actionId = hit[1]; break; }
+    }
+    if (!actionId) {
+      const kandidat = [];
+      for (const js of jsBodies) {
+        for (const m of js.matchAll(/"([a-f0-9]{42})"/g)) {
+          const b = parseInt(m[1].slice(0, 2), 16);
+          if ((b & 0x80) === 0 && (b & 0x7e) === 0x70) {
+            kandidat.push({ id: m[1], dekat: /resolve|media/i.test(js.slice(Math.max(0, m.index - 150), m.index + 250)) });
+          }
+        }
+      }
+      const pilih = kandidat.find(k => k.dekat) || kandidat[0];
+      if (pilih) actionId = pilih.id;
+    }
+    if (!actionId) throw new Error('Action ID resolveMediaAction gak ketemu di chunk manapun, struktur situsnya berubah total');
+
+    const tree = JSON.stringify(['', { children: [['locale', 'id', 'd', null], { children: ['__PAGE__', {}, null, null, 4096] }, null, null, 4112] }, null, null, 4112]);
+
+    await new Promise(r => setTimeout(r, 500));
+
+    const p = getPlatform(url);
+    const finalRes = await axios.post('https://www.omdown.site/id', JSON.stringify([url.trim(), p, 'id']), {
+      headers: {
+        ...jantung,
+        'Accept': 'text/x-component',
+        'Content-Type': 'text/plain;charset=UTF-8',
+        'Next-Action': actionId,
+        'Next-Router-State-Tree': encodeURIComponent(tree),
+        'Cookie': cookieStr()
+      },
+      timeout: 60000,
+      validateStatus: () => true
+    });
+
+    const rawData = typeof finalRes.data === 'string' ? finalRes.data : JSON.stringify(finalRes.data);
+    let pos = 0;
+    const refs = new Map();
+    let actionResult = null;
+
+    while (pos < rawData.length) {
+      while (pos < rawData.length && (rawData[pos] === '\n' || rawData[pos] === '\r')) pos++;
+      if (pos >= rawData.length) break;
+      const cIdx = rawData.indexOf(':', pos);
+      if (cIdx === -1) break;
+      const id = rawData.slice(pos, cIdx);
+      pos = cIdx + 1;
+      const tag = rawData[pos];
+
+      if (tag === 'T' || tag === 't') {
+        pos++;
+        const cmIdx = rawData.indexOf(',', pos);
+        if (cmIdx === -1) break;
+        const len = parseInt(rawData.slice(pos, cmIdx), 16);
+        pos = cmIdx + 1;
+        refs.set('$' + id, rawData.slice(pos, pos + len));
+        pos += len;
+      } else if (tag === '{' || tag === '[' || tag === '"') {
+        const nNl = rawData.indexOf('\n', pos);
+        const chunkStr = nNl === -1 ? rawData.slice(pos) : rawData.slice(pos, nNl);
+        pos = nNl === -1 ? rawData.length : nNl + 1;
+        try {
+          const obj = JSON.parse(chunkStr);
+          refs.set('$' + id, obj);
+          if (!actionResult && obj && typeof obj === 'object' && !Array.isArray(obj) && obj.success !== undefined) actionResult = obj;
+        } catch (e) {}
+      } else {
+        const nNl = rawData.indexOf('\n', pos);
+        pos = nNl === -1 ? rawData.length : nNl + 1;
+      }
+    }
+
+    if (!actionResult) {
+      const errMatch = rawData.match(/"success":false,"error":"([^"]+)"/);
+      if (errMatch) throw new Error(errMatch[1]);
+      throw new Error('Gagal parse respons RSC, kemungkinan formatnya berubah lagi');
+    }
+
+    const resolve = (val, depth = 0) => {
+      if (val === null || val === undefined || depth > 40) return val;
+      if (typeof val === 'string') {
+        if (val === '$undefined') return undefined;
+        const key = val.startsWith('$@') ? '$' + val.slice(2) : val;
+        if (refs.has(key)) return resolve(refs.get(key), depth + 1);
+        if (val.startsWith('/api/media/stream')) return 'https://www.omdown.site' + val;
+        return val;
+      }
+      if (Array.isArray(val)) return val.map(v => resolve(v, depth + 1)).filter(v => v !== undefined);
+      if (typeof val === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(val)) { const r = resolve(v, depth + 1); if (r !== undefined) out[k] = r; }
+        return out;
+      }
+      return val;
+    };
+
+    const extractedData = resolve(actionResult);
+    if (!extractedData || extractedData.success === false) throw new Error(extractedData?.error || 'Ditolak server');
+
+    baseRes.data = extractedData.data || extractedData;
+    baseRes.cookies = cookieStr();
+    baseRes.streamHeaders = {
+      'User-Agent': jantung['User-Agent'],
+      'Accept': '*/*',
+      'Referer': 'https://www.omdown.site/id',
+      'Cookie': cookieStr()
+    };
+    return JSON.stringify(baseRes, null, 2);
+  } catch (error) {
+    return JSON.stringify({ ...baseRes, status: false, error: error.message }, null, 2);
+  }
+}
+
+return JHOmDown();
